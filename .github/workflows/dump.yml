@@ -8,14 +8,20 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v3
 
+      - name: Install dependencies
+        run: sudo apt-get install -y unzip
+
       - name: Download Il2CppDumper
         run: |
           wget https://github.com/Perfare/Il2CppDumper/releases/download/v6.7.40/Il2CppDumper-v6.7.40.zip
           unzip Il2CppDumper-v6.7.40.zip -d dumper
 
-      - name: Download libil2cpp.so from Release
+      - name: Download libil2cpp.so from Releases
         run: |
-          wget -O libil2cpp.so "https://github.com/afiz9824-sys/DumpMadOut/releases/download/v1/libil2cpp.so"
+          # Эта команда сама найдет ссылку на любой файл libil2cpp.so в твоих релизах
+          URL=$(curl -s https://api.github.com/repos/afiz9824-sys/DumpMadOut/releases | grep "browser_download_url.*libil2cpp.so" | cut -d '"' -f 4 | head -n 1)
+          echo "Скачиваем с адреса: $URL"
+          wget -O libil2cpp.so "$URL"
 
       - name: Run Dumper
         run: |
